@@ -316,7 +316,9 @@ def test_version_probe_disables_promisor_lazy_fetch(tmp_path, monkeypatch):
         captured.update(kwargs)
         return types.SimpleNamespace(returncode=0, stdout="", stderr="")
 
-    monkeypatch.setattr(version_info, "subprocess", types.SimpleNamespace(run=fake_run))
+    # Patch only ``run``: replacing the whole ``subprocess`` binding also removes
+    # ``SubprocessError``, which ``_run_git``'s except clause resolves through this module.
+    monkeypatch.setattr(version_info.subprocess, "run", fake_run)
 
     assert version_info._run_git(tmp_path, "rev-parse", "HEAD") is None  # empty stdout
 
